@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cantina SENAI | Laboratório QA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#14283b;font:16px/1.5 system-ui,sans-serif}main{max-width:800px;margin:42px auto;padding:0 20px}header{margin-bottom:24px}h1{font-size:32px;margin:0}h2{font-size:19px;margin:0 0 14px}.tag{color:#086f66;font-weight:700;letter-spacing:1px;font-size:13px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.card,form{background:white;border:1px solid #d9e2eb;border-radius:14px;padding:20px}.card strong{display:block;font-size:23px;color:#086f66}label{display:block;font-weight:600;margin:12px 0 5px}input{width:100%;padding:12px;border:1px solid #8b9aaa;border-radius:8px;font:inherit}button{margin-top:18px;background:#086f66;color:white;border:0;border-radius:8px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;width:100%}button:disabled{opacity:.6}#resultado{margin-top:18px;padding:14px;background:#e5f4ef;border-radius:8px;font-weight:700}#saldo-restante{margin:10px 0 0;font-weight:600}.muted{color:#4d6478;font-size:14px}@media(max-width:500px){.cards{grid-template-columns:1fr}}
+</style></head><body><main><header><div class="tag">LABORATÓRIO DE TESTES</div><h1>Cantina SENAI</h1><p>Simule uma compra sem alterar dados ou gastar dinheiro.</p></header><div class="cards"><div class="card">Suco<strong>R$ 5,00</strong></div><div class="card">Salgado<strong>R$ 6,50</strong></div><div class="card">Bolo<strong>R$ 4,00</strong></div></div><form id="form"><h2>Simular compra</h2><label for="saldo">Saldo disponível (R$)</label><input id="saldo" type="text" inputmode="decimal" placeholder="Ex.: 10" required><label for="item">Produto</label><input id="item" type="text" placeholder="suco, salgado ou bolo" required><button id="simular" type="submit">Simular compra</button><div id="resultado" role="status" hidden></div><p id="saldo-restante" hidden></p></form><p class="muted">Cada simulação é independente. Sistema exclusivamente didático.</p></main>
+<script>
+const form = document.getElementById('form');
+const resultado = document.getElementById('resultado');
+const restante = document.getElementById('saldo-restante');
+const botao = document.getElementById('simular');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  resultado.hidden = true;
+  restante.hidden = true;
+  botao.disabled = true;
+  try {
+    const saldo = Number(document.getElementById('saldo').value.trim().replace(',', '.'));
+    const item = document.getElementById('item').value.trim().toLowerCase();
+    const resposta = await fetch('/api/compras/simular', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({saldo, item})
+    });
+    const dados = await resposta.json();
+    resultado.textContent = dados.mensagem;
+    if (dados.saldo_restante !== null && dados.saldo_restante !== undefined) {
+      restante.textContent = 'Saldo restante: ' + dados.saldo_restante.toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
+      restante.hidden = false;
+    }
+  } catch (erro) {
+    resultado.textContent = 'ERRO DE CONEXAO';
+  } finally {
+    resultado.hidden = false;
+    botao.disabled = false;
+  }
+});
+</script></body></html>

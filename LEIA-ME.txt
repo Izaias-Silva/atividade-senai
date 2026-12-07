@@ -1,0 +1,8 @@
+CANTINA SENAI - LABORATORIO DE API E INTERFACE
+1. Extraia todos os arquivos do ZIP em uma pasta local.
+2. Execute iniciar.bat (Windows com Python 3 instalado), ou abra o terminal
+   na pasta e execute python servidor.py (ou py -3 servidor.py).
+3. Abra http://127.0.0.1:8000/ no navegador. Mantenha o terminal aberto.
+4. A API usa GET /api/produtos e POST /api/compras/simular.
+5. Siga o roteiro do professor. A simulacao nao altera dados persistentes.
+6. Ctrl+C no terminal encerra o servidor. Nao e necessario instalar bibliotecas Python.
